@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groundwork</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap');
+
+  :root {
+    --ink: #1a1710;
+    --paper: #f2ede4;
+    --warm-mid: #c9bfa8;
+    --accent: #5c4a2a;
+    --faint: #e4ddd0;
+    --red: #8b3a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 1.5rem;
+  }
+
+  header {
+    width: 100%;
+    max-width: 680px;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--warm-mid);
+    margin-bottom: 2.5rem;
+  }
+
+  .wordmark {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 300;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .main {
+    width: 100%;
+    max-width: 680px;
+    flex: 1;
+    padding-bottom: 4rem;
+  }
+
+  /* Cycle nav */
+  .cycle-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--warm-mid);
+    overflow: hidden;
+  }
+
+  .cycle-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    border-right: 1px solid var(--warm-mid);
+    padding: 0.65rem 0.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .cycle-btn:last-child { border-right: none; }
+
+  .cycle-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cycle-btn:hover:not(.active) {
+    background: var(--faint);
+    color: var(--accent);
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Question block */
+  .question-block {
+    background: var(--faint);
+    border-left: 3px solid var(--accent);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .q-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  textarea {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--warm-mid);
+    border-top: none;
+    padding: 1rem 1.2rem;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 0.5rem;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--warm-mid); font-style: italic; }
+
+  /* Mentor response */
+  .mentor-response {
+    border: 1px solid var(--warm-mid);
+    padding: 1.4rem;
+    margin-top: 1.2rem;
+    background: white;
+    display: none;
+  }
+
+  .mentor-response.visible { display: block; }
+
+  .mentor-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 0.8rem;
+  }
+
+  .mentor-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .mentor-question {
+    margin-top: 1rem;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid var(--ink);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* Entries */
+  .entries {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--warm-mid);
+    padding-top: 1.8rem;
+  }
+
+  .entries-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 1.2rem;
+  }
+
+  .entry-card {
+    border: 1px solid var(--faint);
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .entry-card:hover { border-color: var(--warm-mid); }
+
+  .entry-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--warm-mid);
+    margin-bottom: 0.4rem;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .entry-preview {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 2rem;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--faint);
+    border-bottom: 1px solid var(--faint);
+    margin-bottom: 2rem;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+  }
+
+  /* Repair section */
+  .repair-prompt {
+    background: #f7f0e8;
+    border: 1px solid var(--warm-mid);
+    padding: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .repair-prompt p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .repair-prompt p:last-child { margin-bottom: 0; }
+
+  .loading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--warm-mid);
+    letter-spacing: 0.1em;
+    padding: 0.5rem 0;
+  }
+
+  .error-msg {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--red);
+    padding: 0.5rem 0;
+  }
+
+  /* Reflection dialogue */
+  .dialogue {
+    margin-bottom: 1.5rem;
+  }
+
+  .dialogue-turn {
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeIn 0.3s forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dialogue-turn.user-turn {
+    padding: 1rem 1.2rem;
+    background: white;
+    border: 1px solid var(--warm-mid);
+    border-left: 3px solid var(--ink);
+  }
+
+  .dialogue-turn.mentor-turn {
+    padding: 1rem 1.2rem;
+    background: var(--faint);
+    border: 1px solid var(--faint);
+    border-left: 3px solid var(--accent);
+  }
+
+  .turn-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 0.55rem;
+  }
+
+  .turn-label.user-label { color: var(--ink); opacity: 0.4; }
+
+  .turn-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .turn-question {
+    margin-top: 0.8rem;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 0.95rem;
+    border-top: 1px solid var(--warm-mid);
+    padding-top: 0.7rem;
+  }
+
+  .reflection-input-area {
+    margin-top: 0.5rem;
+  }
+
+  .reflection-prompt-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .dialogue-divider {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: var(--warm-mid);
+    margin: 1.5rem 0;
+  }
+
+  .past-dialogues {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--warm-mid);
+    padding-top: 1.8rem;
+  }
+
+  .past-dialogue-item {
+    border: 1px solid var(--faint);
+    margin-bottom: 0.8rem;
+    overflow: hidden;
+  }
+
+  .past-dialogue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    background: white;
+  }
+
+  .past-dialogue-header:hover { background: var(--faint); }
+
+  .past-dialogue-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--warm-mid);
+    display: flex;
+    gap: 1rem;
+  }
+
+  .past-dialogue-preview {
+    font-size: 0.85rem;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .past-dialogue-toggle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--warm-mid);
+    flex-shrink: 0;
+    margin-left: 1rem;
+  }
+
+  .past-dialogue-body {
+    display: none;
+    padding: 0 1.1rem 1.1rem;
+    background: white;
+  }
+
+  .past-dialogue-body.open { display: block; }
+
+  .past-turn {
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+  }
+
+  .past-turn.user { border-left: 2px solid var(--ink); background: var(--paper); }
+  .past-turn.mentor { border-left: 2px solid var(--accent); background: var(--faint); }
+
+  .past-turn-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 0.35rem;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.4rem; }
+    .cycle-btn { font-size: 0.52rem; padding: 0.55rem 0.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">Groundwork</div>
+  <h1>What did this ask of you?</h1>
+</header>
+
+<main class="main">
+
+  <nav class="cycle-nav">
+    <button class="cycle-btn active" onclick="showPanel('intention')">Intention</button>
+    <button class="cycle-btn" onclick="showPanel('action')">Action</button>
+    <button class="cycle-btn" onclick="showPanel('impact')">Impact</button>
+    <button class="cycle-btn" onclick="showPanel('reflection')">Reflection</button>
+    <button class="cycle-btn" onclick="showPanel('repair')">Repair</button>
+    <button class="cycle-btn" onclick="showPanel('log')">Log</button>
+  </nav>
+
+  <!-- INTENTION -->
+  <div id="panel-intention" class="panel active">
+    <div class="question-block">
+      <div class="q-label">Before you act</div>
+      <div class="question-text">What does this situation actually require of you — not what you want to give, but what it genuinely needs?</div>
+    </div>
+    <textarea id="intention-text" placeholder="Describe what you're about to do and what it demands..." rows="5"></textarea>
+    <div class="question-block" style="margin-top:1rem;">
+      <div class="q-label">Check</div>
+      <div class="question-text">What discomfort are you tempted to avoid here?</div>
+    </div>
+    <textarea id="intention-avoid" placeholder="Be honest." rows="3"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="submitIntention()">Commit to it</button>
+    </div>
+    <div id="intention-response" class="mentor-response"></div>
+  </div>
+
+  <!-- ACTION -->
+  <div id="panel-action" class="panel">
+    <div class="question-block">
+      <div class="q-label">What you did</div>
+      <div class="question-text">Describe what actually happened — concretely. Not how you felt about it. What you did.</div>
+    </div>
+    <textarea id="action-text" placeholder="Be specific. One situation, one set of actions." rows="5"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="submitAction()">Record it</button>
+    </div>
+    <div id="action-response" class="mentor-response"></div>
+  </div>
+
+  <!-- IMPACT -->
+  <div id="panel-impact" class="panel">
+    <div class="question-block">
+      <div class="q-label">Who was affected</div>
+      <div class="question-text">Who else was in this situation? What did your actions cost or give them?</div>
+    </div>
+    <textarea id="impact-others" placeholder="Name the people. Describe their experience, not your intention." rows="4"></textarea>
+    <div class="question-block" style="margin-top:1rem;">
+      <div class="q-label">The gap</div>
+      <div class="question-text">Where did what you did fall short of what was needed?</div>
+    </div>
+    <textarea id="impact-gap" placeholder="Not a confession. Just an honest look." rows="3"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="submitImpact()">See it clearly</button>
+    </div>
+    <div id="impact-response" class="mentor-response"></div>
+  </div>
+
+  <!-- REFLECTION -->
+  <div id="panel-reflection" class="panel">
+    <div class="question-block">
+      <div class="q-label">Looking back</div>
+      <div class="question-text">What did you owe in this situation, and how much of it did you actually pay?</div>
+    </div>
+
+    <!-- Live dialogue thread -->
+    <div id="reflection-dialogue" class="dialogue"></div>
+
+    <!-- Input area (shown when dialogue is active or first entry) -->
+    <div id="reflection-input-area" class="reflection-input-area">
+      <span class="reflection-prompt-label" id="reflection-prompt-label">Your reflection</span>
+      <textarea id="reflection-text" placeholder="Try not to explain or justify. Just account for it." rows="5"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="reflection-submit-btn" onclick="submitReflection()">Think it through</button>
+        <button class="btn" id="reflection-end-btn" onclick="endReflection()" style="display:none;">End this reflection</button>
+      </div>
+      <div id="reflection-loading" class="loading" style="display:none;">Thinking...</div>
+      <div id="reflection-error" class="error-msg" style="display:none;"></div>
+    </div>
+
+    <!-- Past dialogues -->
+    <div class="past-dialogues">
+      <div class="entries-label">Past reflections</div>
+      <div id="reflection-history"></div>
+    </div>
+  </div>
+
+  <!-- REPAIR -->
+  <div id="panel-repair" class="panel">
+    <div class="repair-prompt">
+      <p>Repair is not for your peace of mind. It's for the people or situations your actions affected.</p>
+      <p>It doesn't always mean an apology. Sometimes it means doing the thing you avoided. Sometimes it means saying nothing and doing better next time.</p>
+    </div>
+    <div class="question-block">
+      <div class="q-label">What repair looks like</div>
+      <div class="question-text">What concrete action — however small — would address the gap between what was needed and what you gave?</div>
+    </div>
+    <textarea id="repair-text" placeholder="One specific thing. Not a plan. An act." rows="4"></textarea>
+    <div class="question-block" style="margin-top:1rem;">
+      <div class="q-label">Self-respect, not self-protection</div>
+      <div class="question-text">What would it look like to handle this with integrity rather than managing how you appear?</div>
+    </div>
+    <textarea id="repair-integrity" placeholder="These are different things. Think carefully." rows="3"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="submitRepair()">Commit to repair</button>
+    </div>
+    <div id="repair-response" class="mentor-response"></div>
+  </div>
+
+  <!-- LOG -->
+  <div id="panel-log" class="panel">
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-num" id="stat-entries">0</span>
+        <span class="stat-label">Entries</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-repairs">0</span>
+        <span class="stat-label">Repairs made</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-streak">0</span>
+        <span class="stat-label">Day streak</span>
+      </div>
+    </div>
+    <div class="entries-label">Past entries</div>
+    <div id="entries-list"></div>
+    <button class="btn" onclick="clearLog()" style="margin-top:1rem;">Clear log</button>
+  </div>
+
+</main>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-20250514";
+
+let entries = JSON.parse(localStorage.getItem('groundwork-entries') || '[]');
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.cycle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'log') renderLog();
+  if (name === 'reflection') initReflectionPanel();
+}
+
+async function callMentor(systemPrompt, userContent, responseId) {
+  const el = document.getElementById(responseId);
+  el.classList.add('visible');
+  el.innerHTML = '<div class="loading">Thinking...</div>';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userContent }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+
+    // Parse response — expect format: OBSERVATION\n---\nQUESTION
+    const parts = text.split('---');
+    const obs = parts[0]?.trim() || text;
+    const q = parts[1]?.trim() || '';
+
+    el.innerHTML = `
+      <div class="mentor-label">Mentor</div>
+      <div class="mentor-text">${obs.replace(/\n/g,'<br>')}</div>
+      ${q ? `<div class="mentor-question">${q}</div>` : ''}
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="error-msg">Could not reach mentor. Check your connection.</div>`;
+  }
+}
+
+const BASE_SYSTEM = `You are a calm, honest mentor — not a therapist, not a friend, not a coach. You do not offer validation or reassurance. You do not tell the user they are doing great. You help the user see their situation clearly, with particular attention to: what they owed others, what they avoided, and what reality asked of them versus what they wanted. 
+
+Format your response as: one short paragraph of honest observation (2-4 sentences), then the separator "---", then one precise, uncomfortable question the user has probably not asked themselves. The question must not be rhetorical — it should have a real answer.
+
+Do not use the word "journey." Do not say "it sounds like." Do not soften what is true. Do not flatter. Keep the focus outward — on others, on obligations, on concrete reality — not on the user's inner experience.`;
+
+function submitIntention() {
+  const text = document.getElementById('intention-text').value.trim();
+  const avoid = document.getElementById('intention-avoid').value.trim();
+  if (!text) return;
+  callMentor(BASE_SYSTEM,
+    `The user is about to do something. They describe it as: "${text}"\n\nThe discomfort they admit to wanting to avoid: "${avoid || 'not stated'}"\n\nRespond as the mentor.`,
+    'intention-response'
+  );
+  saveEntry('intention', text);
+}
+
+function submitAction() {
+  const text = document.getElementById('action-text').value.trim();
+  if (!text) return;
+  callMentor(BASE_SYSTEM,
+    `The user describes what they did: "${text}"\n\nRespond as the mentor. Focus on what the actions reveal about what they prioritized. Do not praise.`,
+    'action-response'
+  );
+  saveEntry('action', text);
+}
+
+function submitImpact() {
+  const others = document.getElementById('impact-others').value.trim();
+  const gap = document.getElementById('impact-gap').value.trim();
+  if (!others) return;
+  callMentor(BASE_SYSTEM,
+    `Who was affected and how: "${others}"\n\nWhere they fell short: "${gap || 'not stated'}"\n\nRespond as the mentor. Keep the focus on the other people as real subjects, not as props in the user's story.`,
+    'impact-response'
+  );
+  saveEntry('impact', others);
+}
+
+// ── REFLECTION DIALOGUE ─────────────────────────────────────────────────────
+
+let reflectionDialogues = JSON.parse(localStorage.getItem('groundwork-reflections') || '[]');
+// currentDialogue: array of {role: 'user'|'mentor', text: string, question: string|null}
+let currentDialogue = null;
+let reflectionActive = false;
+
+function initReflectionPanel() {
+  renderReflectionHistory();
+  if (!reflectionActive) resetReflectionInput();
+}
+
+function resetReflectionInput() {
+  document.getElementById('reflection-text').value = '';
+  document.getElementById('reflection-text').placeholder = 'Try not to explain or justify. Just account for it.';
+  document.getElementById('reflection-prompt-label').textContent = 'Your reflection';
+  document.getElementById('reflection-submit-btn').textContent = 'Think it through';
+  document.getElementById('reflection-end-btn').style.display = 'none';
+  document.getElementById('reflection-dialogue').innerHTML = '';
+}
+
+async function submitReflection() {
+  const textarea = document.getElementById('reflection-text');
+  const text = textarea.value.trim();
+  if (!text) return;
+
+  // First turn — start a new dialogue
+  if (!reflectionActive) {
+    currentDialogue = [];
+    reflectionActive = true;
+    document.getElementById('reflection-end-btn').style.display = 'inline-block';
+    document.getElementById('reflection-submit-btn').textContent = 'Respond';
+  }
+
+  // Add user turn to current dialogue
+  currentDialogue.push({ role: 'user', text });
+  textarea.value = '';
+  textarea.placeholder = 'Continue...';
+  renderCurrentDialogue();
+
+  // Build messages array for API (full history)
+  const messages = currentDialogue.map(t => ({
+    role: t.role === 'user' ? 'user' : 'assistant',
+    content: t.role === 'mentor'
+      ? (t.text + (t.question ? '\n\n' + t.question : ''))
+      : t.text
+  }));
+
+  // Show loading
+  const loading = document.getElementById('reflection-loading');
+  const errorEl = document.getElementById('reflection-error');
+  loading.style.display = 'block';
+  errorEl.style.display = 'none';
+  document.getElementById('reflection-submit-btn').disabled = true;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1000,
+        system: BASE_SYSTEM + `\n\nThis is an ongoing reflection dialogue. Respond to the full thread. Each reply: one short paragraph of honest observation, then "---", then one question that follows from what the user just said. The question should be harder than the last.`,
+        messages
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || '';
+    const parts = raw.split('---');
+    const obs = parts[0]?.trim() || raw;
+    const q = parts[1]?.trim() || '';
+
+    currentDialogue.push({ role: 'mentor', text: obs, question: q });
+
+    // Update prompt label to the mentor's question
+    if (q) {
+      document.getElementById('reflection-prompt-label').textContent = '';
+      document.getElementById('reflection-text').placeholder = q;
+    }
+
+    renderCurrentDialogue();
+    saveCurrentDialogueProgress();
+  } catch(e) {
+    errorEl.textContent = 'Could not reach mentor. Check your connection.';
+    errorEl.style.display = 'block';
+  } finally {
+    loading.style.display = 'none';
+    document.getElementById('reflection-submit-btn').disabled = false;
+  }
+}
+
+function renderCurrentDialogue() {
+  const container = document.getElementById('reflection-dialogue');
+  container.innerHTML = '';
+  if (!currentDialogue || !currentDialogue.length) return;
+
+  currentDialogue.forEach((turn, i) => {
+    const div = document.createElement('div');
+    div.className = `dialogue-turn ${turn.role === 'user' ? 'user-turn' : 'mentor-turn'}`;
+    div.style.animationDelay = '0s';
+
+    if (turn.role === 'user') {
+      div.innerHTML = `
+        <div class="turn-label user-label">You</div>
+        <div class="turn-text">${escHtml(turn.text)}</div>
+      `;
+    } else {
+      div.innerHTML = `
+        <div class="turn-label">Mentor</div>
+        <div class="turn-text">${turn.text.replace(/\n/g,'<br>')}</div>
+        ${turn.question ? `<div class="turn-question">${escHtml(turn.question)}</div>` : ''}
+      `;
+    }
+    container.appendChild(div);
+  });
+
+  // Scroll last turn into view
+  container.lastChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function saveCurrentDialogueProgress() {
+  if (!currentDialogue || !currentDialogue.length) return;
+  // Save or update in-progress dialogue as first item
+  const existing = reflectionDialogues.findIndex(d => d.inProgress);
+  const record = {
+    id: existing >= 0 ? reflectionDialogues[existing].id : Date.now(),
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    ts: Date.now(),
+    turns: currentDialogue,
+    inProgress: true
+  };
+  if (existing >= 0) reflectionDialogues[existing] = record;
+  else reflectionDialogues.unshift(record);
+  localStorage.setItem('groundwork-reflections', JSON.stringify(reflectionDialogues.slice(0, 30)));
+  renderReflectionHistory();
+}
+
+function endReflection() {
+  if (!currentDialogue || currentDialogue.length < 2) {
+    reflectionActive = false;
+    currentDialogue = null;
+    resetReflectionInput();
+    return;
+  }
+  // Mark closed
+  const existing = reflectionDialogues.findIndex(d => d.inProgress);
+  if (existing >= 0) {
+    reflectionDialogues[existing].inProgress = false;
+    // Also save to general entries log
+    saveEntry('reflection', currentDialogue[0].text);
+  }
+  localStorage.setItem('groundwork-reflections', JSON.stringify(reflectionDialogues.slice(0, 30)));
+
+  reflectionActive = false;
+  currentDialogue = null;
+  resetReflectionInput();
+  renderReflectionHistory();
+}
+
+function renderReflectionHistory() {
+  const container = document.getElementById('reflection-history');
+  if (!reflectionDialogues.length) {
+    container.innerHTML = '<div style="color:var(--warm-mid);font-size:0.88rem;font-style:italic;">No past reflections yet.</div>';
+    return;
+  }
+
+  container.innerHTML = reflectionDialogues.map((d, idx) => {
+    const firstUserTurn = d.turns.find(t => t.role === 'user');
+    const preview = firstUserTurn ? firstUserTurn.text.slice(0, 100) + (firstUserTurn.text.length > 100 ? '…' : '') : '';
+    const turnCount = d.turns.length;
+    const status = d.inProgress ? '· in progress' : '';
+
+    const turnsHtml = d.turns.map(t => `
+      <div class="past-turn ${t.role === 'user' ? 'user' : 'mentor'}">
+        <div class="past-turn-label">${t.role === 'user' ? 'You' : 'Mentor'}</div>
+        <div>${t.role === 'user' ? escHtml(t.text) : t.text.replace(/\n/g,'<br>')}${t.question ? `<br><br><em style="color:var(--accent)">${escHtml(t.question)}</em>` : ''}</div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="past-dialogue-item">
+        <div class="past-dialogue-header" onclick="toggleDialogue(${idx})">
+          <div>
+            <div class="past-dialogue-meta"><span>${d.date}</span><span>${Math.ceil(turnCount/2)} exchange${Math.ceil(turnCount/2)!==1?'s':''} ${status}</span></div>
+            <div class="past-dialogue-preview">${escHtml(preview)}</div>
+          </div>
+          <span class="past-dialogue-toggle" id="toggle-icon-${idx}">▸</span>
+        </div>
+        <div class="past-dialogue-body" id="past-body-${idx}">
+          ${turnsHtml}
+          ${d.inProgress ? `<button class="btn" style="margin-top:0.8rem;font-size:0.62rem;" onclick="resumeDialogue(${idx})">Resume this reflection</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleDialogue(idx) {
+  const body = document.getElementById(`past-body-${idx}`);
+  const icon = document.getElementById(`toggle-icon-${idx}`);
+  const open = body.classList.toggle('open');
+  icon.textContent = open ? '▾' : '▸';
+}
+
+function resumeDialogue(idx) {
+  if (reflectionActive) return;
+  const d = reflectionDialogues[idx];
+  currentDialogue = d.turns;
+  reflectionActive = true;
+  renderCurrentDialogue();
+  document.getElementById('reflection-end-btn').style.display = 'inline-block';
+  document.getElementById('reflection-submit-btn').textContent = 'Respond';
+  const lastMentor = [...d.turns].reverse().find(t => t.role === 'mentor');
+  if (lastMentor?.question) document.getElementById('reflection-text').placeholder = lastMentor.question;
+  document.getElementById('reflection-text').focus();
+  // scroll to input
+  document.getElementById('reflection-input-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+
+function submitRepair() {
+  const repair = document.getElementById('repair-text').value.trim();
+  const integrity = document.getElementById('repair-integrity').value.trim();
+  if (!repair) return;
+  callMentor(BASE_SYSTEM,
+    `Proposed repair: "${repair}"\n\nHow they distinguish self-respect from self-protection: "${integrity || 'not stated'}"\n\nRespond as the mentor. Note if the repair is actually for their own comfort rather than for the other person. Ask what would make this repair harder but more honest.`,
+    'repair-response'
+  );
+  saveEntry('repair', repair);
+}
+
+function saveEntry(phase, text) {
+  entries.unshift({
+    phase,
+    text: text.slice(0, 200),
+    date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'}),
+    ts: Date.now()
+  });
+  localStorage.setItem('groundwork-entries', JSON.stringify(entries.slice(0, 50)));
+}
+
+function renderLog() {
+  const list = document.getElementById('entries-list');
+  const repairs = entries.filter(e => e.phase === 'repair').length;
+  document.getElementById('stat-entries').textContent = entries.length;
+  document.getElementById('stat-repairs').textContent = repairs;
+
+  // Streak: consecutive days with entries
+  const days = [...new Set(entries.map(e => new Date(e.ts).toDateString()))];
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    if (days.includes(d.toDateString())) streak++;
+    else if (i > 0) break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  if (!entries.length) {
+    list.innerHTML = '<div style="color:var(--warm-mid);font-size:0.88rem;font-style:italic;">No entries yet.</div>';
+    return;
+  }
+  list.innerHTML = entries.map(e => `
+    <div class="entry-card">
+      <div class="entry-meta">
+        <span>${e.phase.toUpperCase()}</span>
+        <span>${e.date}</span>
+      </div>
+      <div class="entry-preview">${e.text}</div>
+    </div>
+  `).join('');
+}
+
+function clearLog() {
+  if (confirm('Clear all entries and reflections?')) {
+    entries = [];
+    reflectionDialogues = [];
+    localStorage.removeItem('groundwork-entries');
+    localStorage.removeItem('groundwork-reflections');
+    renderLog();
+  }
+}
+</script>
+</body>
+</html>
